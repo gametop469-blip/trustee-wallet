@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="fr" class="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Finance App - Interactive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+    }
+  </script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .custom-scrollbar::-webkit-scrollbar { display: none; }
+    .custom-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-gray-200 dark:bg-neutral-950 flex justify-center items-center min-h-screen p-0 sm:p-4 transition-colors duration-300">
+
+  <!-- FRAME MOBILE -->
+  <div class="w-full max-w-md h-screen sm:h-[844px] bg-[#F8F9FA] dark:bg-neutral-900 rounded-none sm:rounded-[40px] shadow-2xl overflow-hidden flex flex-col relative border border-gray-200 dark:border-neutral-800 transition-colors duration-300">
+    
+    <!-- BARRE SUPÉRIEURE AVEC VOTRE LOGO -->
+    <div class="pt-3 px-5 pb-2 flex justify-between items-center bg-[#F8F9FA] dark:bg-neutral-900 z-10 border-b border-gray-100 dark:border-neutral-800 transition-colors duration-300">
+      
+      <!-- LOGO + PROFIL -->
+      <div class="flex items-center space-x-3 cursor-pointer" onclick="openProfileModal()">
+        
+        <!-- LOGO BOUGIES TRADING (SVG) -->
+        <div class="w-10 h-10 rounded-xl bg-black dark:bg-neutral-800 flex items-center justify-center p-2 shadow-md border border-neutral-800 dark:border-neutral-700">
+          <svg viewBox="0 0 100 100" class="w-full h-full text-white fill-current">
+            <!-- Bougie Gauche -->
+            <rect x="22" y="15" width="6" height="70" rx="3" />
+            <rect x="14" y="30" width="22" height="40" rx="5" />
+            
+            <!-- Bougie Centre (Ajourée) -->
+            <rect x="47" y="25" width="6" height="60" rx="3" />
+            <path d="M 39 38 C 39 33, 61 33, 61 38 L 61 62 C 61 67, 39 67, 39 62 Z M 45 42 L 45 58 C 45 60, 55 60, 55 58 L 55 42 C 55 40, 45 40, 45 42 Z" />
+            
+            <!-- Bougie Droite -->
+            <rect x="72" y="15" width="6" height="70" rx="3" />
+            <rect x="64" y="30" width="22" height="40" rx="5" />
+          </svg>
+        </div>
+
+        <div>
+          <p class="text-[10px] text-gray-400 dark:text-gray-500 font-medium">Bonjour 👋</p>
+          <h4 id="user-display-name" class="text-xs font-bold text-gray-800 dark:text-white">Alexandre</h4>
+        </div>
+      </div>
+
+      <!-- BOUTONS D'ACTION HAUT -->
+      <div class="flex items-center space-x-2">
+        <button onclick="toggleDarkMode()" class="w-9 h-9 rounded-full bg-white dark:bg-neutral-800 shadow-sm flex items-center justify-center border border-gray-200 dark:border-neutral-700 text-gray-700 dark:text-yellow-400 hover:bg-gray-50 active:scale-95 transition">
+          <i id="theme-toggle-icon" class="fa-solid fa-moon text-sm"></i>
+        </button>
+        <button onclick="openSupportModal()" class="w-9 h-9 rounded-full bg-white dark:bg-neutral-800 shadow-sm flex items-center justify-center border border-gray-200 dark:border-neutral-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 active:scale-95 transition">
+          <i class="fa-solid fa-headset text-sm"></i>
+        </button>
+        <button onclick="openNotifModal()" class="w-9 h-9 rounded-full bg-white dark:bg-neutral-800 shadow-sm flex items-center justify-center border border-gray-200 dark:border-neutral-700 text-gray-700 dark:text-gray-200 hover:bg-gray-50 active:scale-95 transition relative">
+          <i class="fa-solid fa-bell text-sm"></i>
+          <span id="notif-badge" class="absolute top-1 right-1 w-4 h-4 bg-red-500 text-white text-[9px] font-bold rounded-full flex items-center justify-center">2</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- CONTENU PRINCIPAL -->
+    <div class="flex-1 overflow-y-auto px-5 pb-24 custom-scrollbar">
+
+      <!-- ONGLET 1: ACCUEIL -->
+      <div id="tab-home" class="space-y-5 pt-3">
+        
+        <!-- CARTE BANCAIRE -->
+        <div id="card-element" class="relative w-full h-48 bg-neutral-900 dark:bg-black rounded-2xl p-5 text-white shadow-xl flex flex-col justify-between overflow-hidden transition-all duration-300 border border-transparent dark:border-neutral-800">
+          <div class="absolute -right-10 -top-10 w-40 h-40 bg-neutral-800 dark:bg-neutral-900 rounded-full blur-2xl opacity-50"></div>
+          <div class="flex justify-between items-center z-10">
+            <div class="flex items-center space-x-2">
+              <div class="w-7 h-4 bg-red-500 rounded-full opacity-80 inline-block"></div>
+              <div class="w-7 h-4 bg-yellow-500 rounded-full opacity-80 inline-block -ml-5"></div>
+              <span class="text-xs font-semibold tracking-wider text-gray-300 ml-1">MasterCard</span>
+            </div>
+            <span id="card-status-badge" class="text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">ACTIVE</span>
+          </div>
+          
+          <div class="z-10 bg-neutral-800/80 dark:bg-neutral-900/80 backdrop-blur-md p-3.5 rounded-xl border border-neutral-700/50">
+            <p class="text-[10px] text-gray-400 uppercase tracking-wider font-semibold">SOLDE TOTAL</p>
+            <div class="flex items-center justify-between mt-0.5">
+              <span class="text-2xl font-extrabold text-white"><span class="balance-display">14 780,68</span> €</span>
+              <i class="fa-solid fa-wallet text-emerald-400 text-base"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- ACTIONS RAPIDES -->
+        <div class="grid grid-cols-4 gap-2">
+          <button onclick="openCardDetailsModal()" class="bg-white dark:bg-neutral-800 p-2.5 rounded-2xl shadow-sm border border-gray-200 dark:border-neutral-700 flex flex-col items-center justify-center hover:bg-gray-50 dark:hover:bg-neutral-700 active:scale-95 transition">
+            <i class="fa-solid fa-credit-card text-gray-800 dark:text-gray-200 text-base mb-1"></i>
+            <span class="text-[10px] font-semibold text-gray-700 dark:text-gray-300">Détails</span>
+          </button>
+
+          <button id="btn-freeze" onclick="toggleFreezeCard()" class="bg-white dark:bg-neutral-800 p-2.5 rounded-2xl shadow-sm border border-gray-200 dark:border-neutral-700 flex flex-col items-center justify-center hover:bg-gray-50 dark:hover:bg-neutral-700 active:scale-95 transition">
+            <i id="freeze-icon" class="fa-solid fa-snowflake text-blue-500 text-base mb-1"></i>
+            <span id="freeze-text" class="text-[10px] font-semibold text-gray-700 dark:text-gray-300">Geler</span>
+          </button>
+
+          <button onclick="openDepositModal()" class="bg-emerald-500 text-white p-2.5 rounded-2xl shadow-sm flex flex-col items-center justify-center hover:bg-emerald-600 active:scale-95 transition">
+            <i class="fa-solid fa-plus text-base mb-1"></i>
+            <span class="text-[10px] font-bold">Créditer</span>
+          </button>
+
+          <button onclick="openTransferModal()" class="bg-black dark:bg-neutral-800 text-white p-2.5 rounded-2xl shadow-md border border-transparent dark:border-neutral-700 flex flex-col items-center justify-center hover:bg-gray-800 active:scale-95 transition">
+            <i class="fa-solid fa-paper-plane text-emerald-400 text-base mb-1"></i>
+            <span class="text-[10px] font-semibold">Virement</span>
+          </button>
+        </div>
+
+        <!-- HISTORIQUE & RECHERCHE -->
+        <div class="space-y-3 pt-1">
+          <div class="flex justify-between items-center">
+            <h3 class="font-bold text-gray-800 dark:text-gray-200 text-sm">Historique des opérations</h3>
+            <button onclick="resetData()" class="text-[11px] text-red-500 hover:underline font-semibold">Réinitialiser</button>
+          </div>
+
+          <div class="relative">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
+            <input type="text" id="search-input" oninput="filterHistory()" placeholder="Rechercher une transaction..." class="w-full bg-white dark:bg-neutral-800 text-gray-800 dark:text-white border border-gray-200 dark:border-neutral-700 pl-8 pr-3 py-2 rounded-xl text-xs focus:outline-none focus:ring-1 focus:ring-black dark:focus:ring-emerald-500">
+          </div>
+
+          <div id="history-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- ONGLET 2: ANALYSES -->
+      <div id="tab-analytics" class="space-y-5 pt-3 hidden">
+        <h2 class="text-lg font-bold text-gray-800 dark:text-white">Analyses Financières</h2>
+        
+        <div class="bg-white dark:bg-neutral-800 p-4 rounded-2xl shadow-sm border border-gray-100 dark:border-neutral-700">
+          <p class="text-xs text-gray-400 font-medium">Solde Actuel</p>
+          <h2 class="text-2xl font-bold text-gray-900 dark:text-white mb-4"><span class="balance-display">14 780,68</span> €</h2>
+          
+          <div class="h-32 w-full flex items-end justify-between gap-2 border-b border-gray-100 dark:border-neutral-700 pb-2">
+            <div class="w-1/6 bg-emerald-200 dark:bg-emerald-900 h-[40%] rounded-t-md"></div>
+            <div class="w-1/6 bg-emerald-200 dark:bg-emerald-900 h-[60%] rounded-t-md"></div>
+            <div class="w-1/6 bg-emerald-200 dark:bg-emerald-900 h-[35%] rounded-t-md"></div>
+            <div class="w-1/6 bg-emerald-300 dark:bg-emerald-700 h-[80%] rounded-t-md"></div>
+            <div class="w-1/6 bg-emerald-500 h-[100%] rounded-t-md"></div>
+          </div>
+          <div class="flex justify-between text-[10px] text-gray-400 mt-2">
+            <span>Semaine 1</span><span>Semaine 4</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ONGLET 3: RÉGLAGES -->
+      <div id="tab-settings" class="space-y-4 pt-3 hidden">
+        <h2 class="text-lg font-bold text-gray-800 dark:text-white">Paramètres de l'application</h2>
+        <div class="bg-white dark:bg-neutral-800 rounded-2xl p-4 border border-gray-100 dark:border-neutral-700 space-y-3">
+          <div class="flex justify-between items-center pb-2 border-b border-gray-100 dark:border-neutral-700">
+            <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">Mode Sombre</span>
+            <button onclick="toggleDarkMode()" class="text-xs font-bold text-gray-800 dark:text-yellow-400 bg-gray-100 dark:bg-neutral-700 px-3 py-1.5 rounded-lg flex items-center gap-2">
+              <i class="fa-solid fa-circle-half-stroke"></i> Basculer
+            </button>
+          </div>
+          <div class="flex justify-between items-center pb-2 border-b border-gray-100 dark:border-neutral-700">
+            <span class="text-xs font-semibold text-gray-700 dark:text-gray-300">Devise principale</span>
+            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 dark:bg-emerald-950/50 px-2 py-1 rounded">Euro (€)</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- NAVIGATION BAS -->
+    <div class="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/90 dark:bg-neutral-800/90 backdrop-blur-md rounded-full p-1.5 flex items-center space-x-1 shadow-2xl z-20 border border-white/10 dark:border-neutral-700">
+      <button onclick="switchTab('home')" id="nav-home" class="px-4 py-2 rounded-full bg-white text-black text-xs font-bold flex items-center space-x-2 transition-all">
+        <i class="fa-solid fa-house"></i>
+        <span>Accueil</span>
+      </button>
+      <button onclick="openTransferModal()" class="w-10 h-10 rounded-full text-white/70 hover:text-white flex items-center justify-center active:scale-90 transition">
+        <i class="fa-solid fa-paper-plane text-emerald-400"></i>
+      </button>
+      <button onclick="switchTab('analytics')" id="nav-analytics" class="w-10 h-10 rounded-full text-white/70 hover:text-white flex items-center justify-center active:scale-90 transition">
+        <i class="fa-solid fa-chart-line"></i>
+      </button>
+      <button onclick="switchTab('settings')" id="nav-settings" class="w-10 h-10 rounded-full text-white/70 hover:text-white flex items-center justify-center active:scale-90 transition">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+    </div>
+
+    <!-- MODALES DE L'APPLICATION -->
+    <div id="deposit-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-end sm:items-center hidden">
+      <div class="bg-white dark:bg-neutral-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+        <div class="flex justify-between items-center border-b border-gray-100 dark:border-neutral-700 pb-2">
+          <h3 class="font-bold text-base text-gray-900 dark:text-white">Créditer le compte</h3>
+          <button onclick="closeModal('deposit-modal')" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="executeDeposit(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Source / Libellé</label>
+            <input type="text" id="deposit-source" required placeholder="ex: Dépôt bancaire, Salaire..." class="w-full bg-gray-50 dark:bg-neutral-900 border dark:border-neutral-700 text-gray-800 dark:text-white rounded-xl px-3 py-2 text-xs focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Montant à ajouter (€)</label>
+            <input type="number" step="0.01" min="1" id="deposit-amount" required placeholder="0.00" class="w-full bg-gray-50 dark:bg-neutral-900 border dark:border-neutral-700 text-gray-800 dark:text-white rounded-xl px-3 py-2 text-sm font-bold focus:outline-none">
+          </div>
+          <button type="submit" class="w-full bg-emerald-500 hover:bg-emerald-600 text-white font-bold py-3 rounded-xl shadow-lg text-xs mt-2">Confirmer le dépôt</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="card-details-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-end sm:items-center hidden">
+      <div class="bg-white dark:bg-neutral-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+        <div class="flex justify-between items-center border-b border-gray-100 dark:border-neutral-700 pb-2">
+          <h3 class="font-bold text-base text-gray-900 dark:text-white">Détails Carte</h3>
+          <button onclick="closeModal('card-details-modal')" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3 text-xs">
+          <div class="bg-gray-50 dark:bg-neutral-900 p-3 rounded-xl border border-gray-100 dark:border-neutral-700">
+            <p class="text-gray-400">Numéro de carte</p>
+            <p class="font-mono font-bold text-sm text-gray-800 dark:text-gray-200">3745 6987 4096 3960</p>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div class="bg-gray-50 dark:bg-neutral-900 p-3 rounded-xl border border-gray-100 dark:border-neutral-700">
+              <p class="text-gray-400">Expiration</p>
+              <p class="font-bold text-gray-800 dark:text-gray-200">08/28</p>
+            </div>
+            <div class="bg-gray-50 dark:bg-neutral-900 p-3 rounded-xl border border-gray-100 dark:border-neutral-700">
+              <p class="text-gray-400">CVV</p>
+              <p class="font-bold text-gray-800 dark:text-gray-200">842</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div id="transfer-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-end sm:items-center hidden">
+      <div class="bg-white dark:bg-neutral-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+        <div class="flex justify-between items-center border-b border-gray-100 dark:border-neutral-700 pb-2">
+          <h3 class="font-bold text-base text-gray-900 dark:text-white">Effectuer un Virement</h3>
+          <button onclick="closeModal('transfer-modal')" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form onsubmit="executeTransfer(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Bénéficiaire</label>
+            <input type="text" id="recipient-name" required placeholder="ex: Jean Dupont" class="w-full bg-gray-50 dark:bg-neutral-900 border dark:border-neutral-700 text-gray-800 dark:text-white rounded-xl px-3 py-2 text-xs focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">IBAN</label>
+            <input type="text" id="recipient-iban" required placeholder="FR76 3000..." class="w-full bg-gray-50 dark:bg-neutral-900 border dark:border-neutral-700 text-gray-800 dark:text-white rounded-xl px-3 py-2 text-xs font-mono focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Montant (€)</label>
+            <input type="number" step="0.01" min="1" id="transfer-amount" required placeholder="0.00" class="w-full bg-gray-50 dark:bg-neutral-900 border dark:border-neutral-700 text-gray-800 dark:text-white rounded-xl px-3 py-2 text-sm font-bold focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Type de Virement</label>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="border dark:border-neutral-700 p-2.5 rounded-xl flex flex-col cursor-pointer has-[:checked]:border-black dark:has-[:checked]:border-emerald-500 bg-gray-50 dark:bg-neutral-900">
+                <input type="radio" name="transfer_type" value="Standard" checked class="sr-only">
+                <span class="text-xs font-bold text-gray-800 dark:text-gray-200">Standard</span>
+                <span class="text-[9px] text-gray-400">Gratuit (2-3 jours)</span>
+              </label>
+              <label class="border dark:border-neutral-700 p-2.5 rounded-xl flex flex-col cursor-pointer has-[:checked]:border-black dark:has-[:checked]:border-emerald-500 bg-gray-50 dark:bg-neutral-900">
+                <input type="radio" name="transfer_type" value="Instantané" class="sr-only">
+                <span class="text-xs font-bold text-amber-500 flex items-center gap-1"><i class="fa-solid fa-bolt text-[9px]"></i> Instantané</span>
+                <span class="text-[9px] text-gray-400">Authentification requise</span>
+              </label>
+            </div>
+          </div>
+          <button type="submit" class="w-full bg-black dark:bg-emerald-500 text-white dark:text-black font-bold py-3 rounded-xl shadow-lg text-xs mt-2">Valider le Virement</button>
+        </form>
+      </div>
+    </div>
+
+    <div id="notif-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-end sm:items-center hidden">
+      <div class="bg-white dark:bg-neutral-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+        <div class="flex justify-between items-center border-b border-gray-100 dark:border-neutral-700 pb-2">
+          <h3 class="font-bold text-base text-gray-900 dark:text-white">Notifications</h3>
+          <button onclick="closeModal('notif-modal')" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="notif-list" class="space-y-2 text-xs">
+          <div class="p-3 bg-gray-50 dark:bg-neutral-900 rounded-xl border border-gray-100 dark:border-neutral-700 flex justify-between">
+            <div>
+              <p class="font-bold text-gray-800 dark:text-gray-200">Bienvenue !</p>
+              <p class="text-gray-500 dark:text-gray-400 text-[10px]">Votre application est à jour.</p>
+            </div>
+            <span class="text-[9px] text-gray-400">Aujourd'hui</span>
+          </div>
+        </div>
+        <button onclick="clearNotifications()" class="w-full bg-gray-100 dark:bg-neutral-700 text-gray-700 dark:text-gray-200 font-bold py-2 rounded-xl text-xs">Tout marquer comme lu</button>
+      </div>
+    </div>
+
+    <div id="profile-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-end sm:items-center hidden">
+      <div class="bg-white dark:bg-neutral-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4">
+        <div class="flex justify-between items-center border-b border-gray-100 dark:border-neutral-700 pb-2">
+          <h3 class="font-bold text-base text-gray-900 dark:text-white">Mon Profil</h3>
+          <button onclick="closeModal('profile-modal')" class="text-gray-400 hover:text-gray-600 dark:hover:text-white text-lg"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 dark:text-gray-300 mb-1">Prénom</label>
+            <input type="text" id="user-name-input" class="w-full bg-gray-50 dark:bg-neutral-900 border dark:border-neutral-700 text-gray-800 dark:text-white rounded-xl px-3 py-2 text-xs focus:outline-none">
+          </div>
+          <button onclick="saveProfile()" class="w-full bg-black dark:bg-emerald-500 text-white dark:text-black font-bold py-2.5 rounded-xl text-xs">Enregistrer</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="support-modal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex justify-center items-end sm:items-center hidden">
+      <div class="bg-white dark:bg-neutral-800 w-full max-w-md rounded-t-3xl sm:rounded-3xl p-6 space-y-4 text-center">
+        <div class="w-12 h-12 bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 rounded-full flex items-center justify-center text-xl mx-auto"><i class="fa-solid fa-headset"></i></div>
+        <h3 class="font-bold text-base text-gray-900 dark:text-white">Assistance 24/7</h3>
+        <p class="text-xs text-gray-500 dark:text-gray-400">Besoin d'aide avec votre compte ?</p>
+        <button onclick="alert('Un conseiller virtuel va vous contacter.')" class="w-full bg-black dark:bg-emerald-500 text-white dark:text-black font-bold py-2.5 rounded-xl text-xs">Démarrer un chat</button>
+        <button onclick="closeModal('support-modal')" class="w-full bg-gray-100 dark:bg-neutral-700 text-gray-600 dark:text-gray-300 font-bold py-2 rounded-xl text-xs">Fermer</button>
+      </div>
+    </div>
+
+    <div id="loader-screen" class="fixed inset-0 bg-black/80 backdrop-blur-md z-[60] flex flex-col items-center justify-center text-white hidden">
+      <div class="w-14 h-14 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mb-3"></div>
+      <p class="font-bold text-base">Traitement de la demande...</p>
+    </div>
+
+    <div id="success-screen" class="fixed inset-0 bg-white dark:bg-neutral-900 z-[70] flex flex-col justify-between p-6 hidden">
+      <div class="flex-1 flex flex-col items-center justify-center text-center">
+        <div id="succ-icon-container" class="w-16 h-16 bg-amber-100 dark:bg-amber-950/60 text-amber-500 rounded-full flex items-center justify-center text-2xl mb-3 animate-pulse">
+          <i id="succ-icon" class="fa-solid fa-clock"></i>
+        </div>
+        <h2 class="text-xl font-extrabold text-gray-900 dark:text-white mb-1" id="succ-title">Virement en attente</h2>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mb-5" id="succ-subtitle">L'authentification du bénéficiaire est requise pour finaliser la transaction.</p>
+
+        <div class="w-full bg-gray-50 dark:bg-neutral-800 rounded-2xl p-4 text-left border dark:border-neutral-700 space-y-2 text-xs">
+          <div class="flex justify-between border-b dark:border-neutral-700 pb-1.5"><span class="text-gray-400">Montant :</span><span class="font-bold text-gray-900 dark:text-white" id="succ-amount">0.00 €</span></div>
+          <div class="flex justify-between border-b dark:border-neutral-700 pb-1.5"><span class="text-gray-400">Bénéficiaire :</span><span class="font-semibold text-gray-800 dark:text-gray-200" id="succ-recipient">-</span></div>
+          <div class="flex justify-between border-b dark:border-neutral-700 pb-1.5"><span class="text-gray-400">IBAN :</span><span class="font-mono text-gray-600 dark:text-gray-400 text-[10px]" id="succ-iban">-</span></div>
+          <div class="flex justify-between border-b dark:border-neutral-700 pb-1.5"><span class="text-gray-400">Statut :</span><span class="font-bold text-amber-500" id="succ-status">En attente</span></div>
+          <div class="flex justify-between"><span class="text-gray-400">Date :</span><span class="text-gray-600 dark:text-gray-400" id="succ-date">-</span></div>
+        </div>
+      </div>
+      <button onclick="closeModal('success-screen')" class="w-full bg-black dark:bg-emerald-500 text-white dark:text-black font-bold py-3 rounded-xl text-xs shadow-xl">Retour à l'accueil</button>
+    </div>
+
+  </div>
+
+  <script>
+    const DEFAULT_BALANCE = 14780.68;
+    const DEFAULT_HISTORY = [
+      { id: 1, title: 'Mac mini M4', subtitle: 'Amazon.com', amount: -628.71, date: '1 Jan, 2026', tag: 'Terminé', status: 'Terminé', icon: 'fa-laptop' },
+      { id: 2, title: 'Virement reçu', subtitle: 'Salaire', amount: 1850.00, date: '28 Déc, 2025', tag: 'Terminé', status: 'Terminé', icon: 'fa-arrow-down-left' },
+      { id: 3, title: 'Supermarché', subtitle: 'Courses', amount: -84.20, date: '15 Déc, 2025', tag: 'Terminé', status: 'Terminé', icon: 'fa-cart-shopping' }
+    ];
+
+    let savedBalance = localStorage.getItem('app_balance_v2');
+    let currentBalance = (savedBalance !== null && !isNaN(parseFloat(savedBalance))) ? parseFloat(savedBalance) : DEFAULT_BALANCE;
+
+    let historyData = JSON.parse(localStorage.getItem('app_history_v2')) || DEFAULT_HISTORY;
+    let isFrozen = JSON.parse(localStorage.getItem('app_frozen')) || false;
+    let userName = localStorage.getItem('app_username') || "Alexandre";
+    let isDarkMode = JSON.parse(localStorage.getItem('app_darkmode')) || false;
+
+    function initTheme() {
+      if (isDarkMode) {
+        document.documentElement.classList.add('dark');
+        document.getElementById('theme-toggle-icon').className = "fa-solid fa-sun text-yellow-400 text-sm";
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.getElementById('theme-toggle-icon').className = "fa-solid fa-moon text-gray-700 text-sm";
+      }
+    }
+
+    function toggleDarkMode() {
+      isDarkMode = !isDarkMode;
+      localStorage.setItem('app_darkmode', JSON.stringify(isDarkMode));
+      initTheme();
+    }
+
+    function formatCurrency(amount) {
+      if (isNaN(amount)) amount = DEFAULT_BALANCE;
+      return amount.toLocaleString('fr-FR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function updateUI(dataToRender = historyData) {
+      document.querySelectorAll('.balance-display').forEach(el => el.innerText = formatCurrency(currentBalance));
+      document.getElementById('user-display-name').innerText = userName;
+
+      const cardEl = document.getElementById('card-element');
+      const freezeIcon = document.getElementById('freeze-icon');
+      const freezeText = document.getElementById('freeze-text');
+      const badge = document.getElementById('card-status-badge');
+
+      if (isFrozen) {
+        cardEl.classList.add('opacity-40', 'grayscale');
+        freezeIcon.className = "fa-solid fa-lock text-red-500 text-base mb-1";
+        freezeText.innerText = "Débloquer";
+        badge.className = "text-[10px] bg-red-500/20 text-red-400 border border-red-500/30 px-2 py-0.5 rounded-full font-bold";
+        badge.innerText = "GELÉE";
+      } else {
+        cardEl.classList.remove('opacity-40', 'grayscale');
+        freezeIcon.className = "fa-solid fa-snowflake text-blue-500 text-base mb-1";
+        freezeText.innerText = "Geler";
+        badge.className = "text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold";
+        badge.innerText = "ACTIVE";
+      }
+
+      const historyContainer = document.getElementById('history-list');
+      historyContainer.innerHTML = '';
+
+      if (dataToRender.length === 0) {
+        historyContainer.innerHTML = `<p class="text-center text-xs text-gray-400 py-4">Aucune transaction trouvée.</p>`;
+        return;
+      }
+
+      dataToRender.forEach(item => {
+        const isNegative = item.amount < 0;
+        const isPending = item.status === 'En attente';
+        const badgeColor = isPending ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400' : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400';
+        
+        const html = `
+          <div class="bg-white dark:bg-neutral-800 p-3 rounded-2xl border border-gray-100 dark:border-neutral-700 flex items-center justify-between shadow-sm">
+            <div class="flex items-center space-x-3">
+              <div class="w-9 h-9 rounded-xl bg-gray-50 dark:bg-neutral-900 flex items-center justify-center text-gray-700 dark:text-gray-300">
+                <i class="fa-solid ${item.icon || 'fa-arrow-up-right-from-square'} text-xs"></i>
+              </div>
+              <div>
+                <h4 class="font-bold text-xs text-gray-900 dark:text-white">${item.title}</h4>
+                <p class="text-[9px] text-gray-400">${item.subtitle} • ${item.date}</p>
+              </div>
+            </div>
+            <div class="text-right">
+              <p class="text-xs font-bold ${isNegative ? 'text-gray-900 dark:text-white' : 'text-emerald-500'}">${isNegative ? '' : '+'}${formatCurrency(item.amount)} €</p>
+              <span class="text-[8px] ${badgeColor} px-1.5 py-0.5 rounded font-medium">${item.status || item.tag || 'Terminé'}</span>
+            </div>
+          </div>
+        `;
+        historyContainer.innerHTML += html;
+      });
+    }
+
+    function toggleFreezeCard() {
+      isFrozen = !isFrozen;
+      localStorage.setItem('app_frozen', JSON.stringify(isFrozen));
+      updateUI();
+    }
+
+    function filterHistory() {
+      const query = document.getElementById('search-input').value.toLowerCase();
+      const filtered = historyData.filter(item => 
+        item.title.toLowerCase().includes(query) || 
+        item.subtitle.toLowerCase().includes(query)
+      );
+      updateUI(filtered);
+    }
+
+    function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
+    function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+    function openCardDetailsModal() { openModal('card-details-modal'); }
+    function openDepositModal() { openModal('deposit-modal'); }
+    function openTransferModal() {
+      if (isFrozen) {
+        alert("⚠️ Carte gelée. Débloquez-la pour faire un virement.");
+        return;
+      }
+      openModal('transfer-modal');
+    }
+    function openNotifModal() { openModal('notif-modal'); }
+    function openProfileModal() {
+      document.getElementById('user-name-input').value = userName;
+      openModal('profile-modal');
+    }
+    function openSupportModal() { openModal('support-modal'); }
+
+    function clearNotifications() {
+      document.getElementById('notif-badge').classList.add('hidden');
+      document.getElementById('notif-list').innerHTML = `<p class="text-center text-gray-400 py-2">Aucune nouvelle notification.</p>`;
+    }
+
+    function saveProfile() {
+      const val = document.getElementById('user-name-input').value.trim();
+      if (val) {
+        userName = val;
+        localStorage.setItem('app_username', userName);
+        updateUI();
+        closeModal('profile-modal');
+      }
+    }
+
+    function executeDeposit(e) {
+      e.preventDefault();
+      const source = document.getElementById('deposit-source').value;
+      const amount = parseFloat(document.getElementById('deposit-amount').value);
+
+      if (isNaN(amount) || amount <= 0) {
+        alert("Saisissez un montant valide.");
+        return;
+      }
+
+      closeModal('deposit-modal');
+      openModal('loader-screen');
+
+      setTimeout(() => {
+        closeModal('loader-screen');
+        currentBalance += amount;
+        
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        historyData.unshift({
+          id: Date.now(),
+          title: `Dépôt : ${source}`,
+          subtitle: 'Rechargement du compte',
+          amount: amount,
+          date: dateStr,
+          status: 'Terminé',
+          tag: 'Dépôt',
+          icon: 'fa-arrow-down-left'
+        });
+
+        localStorage.setItem('app_balance_v2', currentBalance);
+        localStorage.setItem('app_history_v2', JSON.stringify(historyData));
+
+        document.getElementById('deposit-source').value = '';
+        document.getElementById('deposit-amount').value = '';
+
+        updateUI();
+      }, 1000);
+    }
+
+    function executeTransfer(e) {
+      e.preventDefault();
+      const recipient = document.getElementById('recipient-name').value;
+      const iban = document.getElementById('recipient-iban').value;
+      const amount = parseFloat(document.getElementById('transfer-amount').value);
+      const type = document.querySelector('input[name="transfer_type"]:checked').value;
+
+      if (amount > currentBalance) {
+        alert("Solde insuffisant pour ce virement.");
+        return;
+      }
+
+      closeModal('transfer-modal');
+      openModal('loader-screen');
+
+      setTimeout(() => {
+        closeModal('loader-screen');
+        currentBalance -= amount;
+        const now = new Date();
+        const dateStr = now.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' });
+
+        const isInstant = type === 'Instantané';
+        const statusText = isInstant ? 'En attente' : 'Effectué';
+
+        historyData.unshift({
+          id: Date.now(),
+          title: `Virement vers ${recipient}`,
+          subtitle: isInstant ? 'En attente d\'authentification' : `Type: ${type}`,
+          amount: -amount,
+          date: dateStr,
+          status: statusText,
+          tag: 'Virement',
+          icon: isInstant ? 'fa-clock' : 'fa-paper-plane'
+        });
+
+        localStorage.setItem('app_balance_v2', currentBalance);
+        localStorage.setItem('app_history_v2', JSON.stringify(historyData));
+
+        document.getElementById('succ-amount').innerText = `${formatCurrency(amount)} €`;
+        document.getElementById('succ-recipient').innerText = recipient;
+        document.getElementById('succ-iban').innerText = iban;
+        document.getElementById('succ-status').innerText = statusText;
+        document.getElementById('succ-status').className = isInstant ? 'font-bold text-amber-500' : 'font-bold text-emerald-500';
+        document.getElementById('succ-date').innerText = `${dateStr} à ${now.toLocaleTimeString('fr-FR', {hour: '2-digit', minute:'2-digit'})}`;
+
+        const iconContainer = document.getElementById('succ-icon-container');
+        const iconEl = document.getElementById('succ-icon');
+        const titleEl = document.getElementById('succ-title');
+        const subTitleEl = document.getElementById('succ-subtitle');
+
+        if (isInstant) {
+          iconContainer.className = "w-16 h-16 bg-amber-100 dark:bg-amber-950/60 text-amber-500 rounded-full flex items-center justify-center text-2xl mb-3 animate-pulse";
+          iconEl.className = "fa-solid fa-clock";
+          titleEl.innerText = "Virement en attente";
+          subTitleEl.innerText = "L'authentification du compte bénéficiaire est requise pour finaliser le transfert.";
+        } else {
+          iconContainer.className = "w-16 h-16 bg-emerald-100 dark:bg-emerald-950 text-emerald-500 rounded-full flex items-center justify-center text-2xl mb-3 animate-bounce";
+          iconEl.className = "fa-solid fa-check";
+          titleEl.innerText = "Virement Effectué !";
+          subTitleEl.innerText = "Transaction traitée avec succès.";
+        }
+
+        openModal('success-screen');
+        updateUI();
+      }, 1500);
+    }
+
+    function resetData() {
+      if (confirm("Réinitialiser l'application avec le solde par défaut (14 780,68 €) ?")) {
+        localStorage.clear();
+        currentBalance = DEFAULT_BALANCE;
+        historyData = [...DEFAULT_HISTORY];
+        isFrozen = false;
+        userName = "Alexandre";
+        isDarkMode = false;
+        initTheme();
+        updateUI();
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tab-home').classList.add('hidden');
+      document.getElementById('tab-analytics').classList.add('hidden');
+      document.getElementById('tab-settings').classList.add('hidden');
+
+      const btnClasses = "w-10 h-10 rounded-full text-white/70 hover:text-white flex items-center justify-center transition";
+      document.getElementById('nav-home').className = btnClasses;
+      document.getElementById('nav-analytics').className = btnClasses;
+      document.getElementById('nav-settings').className = btnClasses;
+
+      if (tab === 'home') {
+        document.getElementById('tab-home').classList.remove('hidden');
+        document.getElementById('nav-home').className = "px-4 py-2 rounded-full bg-white dark:bg-emerald-500 text-black font-bold text-xs flex items-center space-x-2 transition-all";
+      } else if (tab === 'analytics') {
+        document.getElementById('tab-analytics').classList.remove('hidden');
+        document.getElementById('nav-analytics').className = "px-4 py-2 rounded-full bg-white dark:bg-emerald-500 text-black font-bold text-xs flex items-center space-x-2 transition-all";
+      } else if (tab === 'settings') {
+        document.getElementById('tab-settings').classList.remove('hidden');
+        document.getElementById('nav-settings').className = "px-4 py-2 rounded-full bg-white dark:bg-emerald-500 text-black font-bold text-xs flex items-center space-x-2 transition-all";
+      }
+    }
+
+    initTheme();
+    updateUI();
+  </script>
+</body>
+</html>
